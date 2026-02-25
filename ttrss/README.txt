@@ -4,10 +4,16 @@ apt-get install --reinstall -y podman-docker
 apt-get install --reinstall -y podman-compose
 apt-get install --reinstall -y slirp4netns
 apt-get install --reinstall -y buildah skopeo
+apt-get install --reinstall -y apache2-utils  # for http-level password protection
 
 # as user
 sudo sysctl net.ipv4.ip_unprivileged_port_start=80
 sysctl net.ipv4.ip_unprivileged_port_start (needs to be 80)
+sudo loginctl enable-linger surratta
+
+# if it reverts after reboot, persist it:
+echo "net.ipv4.ip_unprivileged_port_start=80" | sudo tee /etc/sysctl.d/99-rootless-ports.conf
+sudo sysctl --system
 
 systemctl --user enable --now podman.socket
 systemctl --user status podman.socket

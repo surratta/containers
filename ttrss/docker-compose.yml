@@ -91,17 +91,24 @@ services:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro,z
     networks:
       - ttrss
+
     labels:
       - "traefik.enable=true"
+
+      # HTTPS router
       - "traefik.http.routers.ttrss.rule=Host(`${TTRSS_DOMAIN}`)"
       - "traefik.http.routers.ttrss.entrypoints=websecure"
       - "traefik.http.routers.ttrss.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.ttrss.middlewares=ttrss-auth"
       - "traefik.http.services.ttrss.loadbalancer.server.port=80"
       # HTTP to HTTPS redirect
       - "traefik.http.routers.ttrss-http.rule=Host(`${TTRSS_DOMAIN}`)"
       - "traefik.http.routers.ttrss-http.entrypoints=web"
       - "traefik.http.routers.ttrss-http.middlewares=https-redirect"
       - "traefik.http.middlewares.https-redirect.redirectscheme.scheme=https"
+
+      # Basic Auth middleware
+      - "traefik.http.middlewares.ttrss-auth.basicauth.users=${HTTP_AUTH_HASH}"
 
 volumes:
   db:
